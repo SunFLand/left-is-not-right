@@ -2,22 +2,22 @@
  "BTCV": {
   "lr_pairs": [
    [
-    2,
-    3
+    3,
+    2
    ],
    [
-    12,
-    13
+    13,
+    12
    ]
   ],
   "names": [
    [
-    "right_kidney",
-    "left_kidney"
+    "left_kidney",
+    "right_kidney"
    ],
    [
-    "right_adrenal_gland",
-    "left_adrenal_gland"
+    "left_adrenal_gland",
+    "right_adrenal_gland"
    ]
   ]
  },
@@ -228,68 +228,68 @@
     6
    ],
    [
-    11,
-    19
+    19,
+    11
    ],
    [
-    12,
-    20
+    20,
+    12
    ],
    [
-    13,
-    21
+    21,
+    13
    ],
    [
-    14,
-    22
+    22,
+    14
    ],
    [
-    15,
-    23
+    23,
+    15
    ],
    [
-    16,
-    24
+    24,
+    16
    ],
    [
-    17,
-    25
+    25,
+    17
    ],
    [
-    18,
-    26
+    26,
+    18
    ],
    [
-    35,
-    27
+    27,
+    35
    ],
    [
-    36,
-    28
+    28,
+    36
    ],
    [
-    37,
-    29
+    29,
+    37
    ],
    [
-    38,
-    30
+    30,
+    38
    ],
    [
-    39,
-    31
+    31,
+    39
    ],
    [
-    40,
-    32
+    32,
+    40
    ],
    [
-    41,
-    33
+    33,
+    41
    ],
    [
-    42,
-    34
+    34,
+    42
    ]
   ],
   "names": [
@@ -302,68 +302,68 @@
     "Right Maxillary Sinus"
    ],
    [
-    "Upper Right Central Incisor",
-    "Upper Left Central Incisor"
+    "Upper Left Central Incisor",
+    "Upper Right Central Incisor"
    ],
    [
-    "Upper Right Lateral Incisor",
-    "Upper Left Lateral Incisor"
+    "Upper Left Lateral Incisor",
+    "Upper Right Lateral Incisor"
    ],
    [
-    "Upper Right Canine",
-    "Upper Left Canine"
+    "Upper Left Canine",
+    "Upper Right Canine"
    ],
    [
-    "Upper Right First Premolar",
-    "Upper Left First Premolar"
+    "Upper Left First Premolar",
+    "Upper Right First Premolar"
    ],
    [
-    "Upper Right Second Premolar",
-    "Upper Left Second Premolar"
+    "Upper Left Second Premolar",
+    "Upper Right Second Premolar"
    ],
    [
-    "Upper Right First Molar",
-    "Upper Left First Molar"
+    "Upper Left First Molar",
+    "Upper Right First Molar"
    ],
    [
-    "Upper Right Second Molar",
-    "Upper Left Second Molar"
+    "Upper Left Second Molar",
+    "Upper Right Second Molar"
    ],
    [
-    "Upper Right Third Molar (Wisdom Tooth)",
-    "Upper Left Third Molar (Wisdom Tooth)"
+    "Upper Left Third Molar (Wisdom Tooth)",
+    "Upper Right Third Molar (Wisdom Tooth)"
    ],
    [
-    "Lower Right Central Incisor",
-    "Lower Left Central Incisor"
+    "Lower Left Central Incisor",
+    "Lower Right Central Incisor"
    ],
    [
-    "Lower Right Lateral Incisor",
-    "Lower Left Lateral Incisor"
+    "Lower Left Lateral Incisor",
+    "Lower Right Lateral Incisor"
    ],
    [
-    "Lower Right Canine",
-    "Lower Left Canine"
+    "Lower Left Canine",
+    "Lower Right Canine"
    ],
    [
-    "Lower Right First Premolar",
-    "Lower Left First Premolar"
+    "Lower Left First Premolar",
+    "Lower Right First Premolar"
    ],
    [
-    "Lower Right Second Premolar",
-    "Lower Left Second Premolar"
+    "Lower Left Second Premolar",
+    "Lower Right Second Premolar"
    ],
    [
-    "Lower Right First Molar",
-    "Lower Left First Molar"
+    "Lower Left First Molar",
+    "Lower Right First Molar"
    ],
    [
-    "Lower Right Second Molar",
-    "Lower Left Second Molar"
+    "Lower Left Second Molar",
+    "Lower Right Second Molar"
    ],
    [
-    "Lower Right Third Molar (Wisdom Tooth)",
-    "Lower Left Third Molar (Wisdom Tooth)"
+    "Lower Left Third Molar (Wisdom Tooth)",
+    "Lower Right Third Molar (Wisdom Tooth)"
    ]
   ]
  }
