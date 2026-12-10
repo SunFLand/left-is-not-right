@@ -24,7 +24,7 @@ The **Mirror Probe** tells the two learners apart from a trained checkpoint, wit
 | `third_party/unetr_pp_any_patch_size.patch` | patch for the official UNETR++ code |
 | `tests/` | unit tests |
 
-Requirements: Python 3.10+, PyTorch 2.6+, `nnunetv2`, `nibabel`, `numpy`, `pandas`.
+Requirements: Python 3.10+, PyTorch 2.6+, `nnunetv2` 2.6, `nibabel`, `numpy`, `pandas`.
 
 ## Mirror Probe
 
@@ -41,7 +41,8 @@ label-swapping TTA. The probe also reveals flips hidden in an augmentation pipel
 
 Options
 - `--labels /path/to/labels` scores no flip TTA, standard TTA and label-swapping TTA against ground truth.
-- `--pairs pairs.json` gives the pairs as a list of `[id, contralateral id]`; by default they are matched by name.
+- `--pairs benchmarks/lr_pairs.json:HaN-Seg` (or any JSON list of `[id_left, id_right]`) sets the pairs; by default they are
+  matched by name.
 - `--orient RAS` (or another code) sets the training orientation for models whose reader does not reorient scans.
 
 ## Training
@@ -54,14 +55,15 @@ Copy `nnunet_trainers/nnUNetTrainer_FlipSettings.py` into `nnunetv2/training/nnU
 | NoFlip | `nnUNetTrainer_NoFlip` | `nnUNetTrainerUNETRpp_NoFlip` |
 | Swap | `nnUNetTrainer_Swap` | `nnUNetTrainerUNETRpp_Swap` |
 
-For Swap, list the pairs in `dataset.json` as `"lr_pairs": [[id, contralateral id], ...]`; `benchmarks/lr_pairs.json` has
+For Swap, list the pairs in `dataset.json` as `"lr_pairs": [[id_left, id_right], ...]`; `benchmarks/lr_pairs.json` has
 the lists used in the paper.
 
 UNETR++ runs inside the same nnU-Net pipeline as the CNN. Set up its code once:
 
 ```bash
-git clone https://github.com/Amshaker/unetr_plus_plus
-cd unetr_plus_plus && git apply /path/to/left-is-not-right/third_party/unetr_pp_any_patch_size.patch
+git clone https://github.com/Amshaker/unetr_plus_plus && cd unetr_plus_plus
+git checkout dcba1c6 && git apply /path/to/left-is-not-right/third_party/unetr_pp_any_patch_size.patch
+pip install monai timm
 export PYTHONPATH=$PWD:$PYTHONPATH
 ```
 
