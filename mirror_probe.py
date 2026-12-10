@@ -29,26 +29,52 @@ from nnunetv2.utilities.plans_handling.plans_handler import PlansManager
 LR_DIM = 3  # (C, z, y, x): x is left-right
 
 
+def left_member(name: str):
+    """(pair name, name of the right member) if `name` is a left member, else None"""
+    n = re.sub(r"_fdi\d+$", "", name)
+    if re.search(r"(?i)left", n):
+        return re.sub(r"(?i)[ _]?left[ _]?", "_", n).strip("_"), n.replace("left", "right").replace("Left", "Right")
+    m = re.search(r"_([ap]?)l$", n)
+    if m:
+        return (n[:m.start()] + "_" + m.group(1)).rstrip("_"), n[:m.start()] + "_" + m.group(1) + "r"
+    return None
+
+
 def find_pairs(labels: dict, explicit=None):
-    """[(name, id_left, id_right)], from an explicit list of id pairs or matched by name"""
-    names = {int(v): k for k, v in labels.items() if not isinstance(v, (list, tuple))}
-    if explicit:
-        return [(re.sub(r"(?i)[ _]?left[ _]?", "_", names[int(a)]).strip("_"), int(a), int(b)) for a, b in explicit]
-    base = {re.sub(r"_fdi\d+$", "", k): int(v) for k, v in labels.items() if not isinstance(v, (list, tuple))}
+    """[(name, id_left, id_right)], from a list of id pairs or matched by name"""
+    ids = {re.sub(r"_fdi\d+$", "", k): int(v) for k, v in labels.items() if not isinstance(v, (list, tuple))}
+    names = {v: k for k, v in ids.items()}
+    if explicit is None:
+        found = [(left_member(k), v) for k, v in ids.items()]
+        return [(m[0], v, ids[m[1]]) for m, v in found if m and m[1] in ids]
     out = []
-    for k, v in base.items():
-        k2 = k.replace("left", "right").replace("Left", "Right")
-        if k2 != k and k2 in base:
-            out.append((re.sub(r"(?i)[ _]?left[ _]?", "_", k).strip("_"), v, base[k2]))
+    for a, b in explicit:
+        a, b = int(a), int(b)
+        if left_member(names[a]) is None and left_member(names[b]) is not None:
+            a, b = b, a
+        m = left_member(names[a])
+        out.append((m[0] if m else names[a], a, b))
     return out
+
+
+def read_pairs(arg: str):
+    """pairs from FILE.json or FILE.json:KEY (a list of pairs, or an entry with "lr_pairs")"""
+    path, _, key = arg.partition(":")
+    d = json.loads(Path(path).read_text())
+    d = d[key] if key else d
+    return d["lr_pairs"] if isinstance(d, dict) else d
 
 
 def safe_load(path):
     """torch.load with weights_only=True"""
-    import numpy._core.multiarray as mm
-    allowed = [np.dtype, np.ndarray, mm.scalar, mm._reconstruct, (mm.scalar, "numpy.core.multiarray.scalar"),
-               (mm._reconstruct, "numpy.core.multiarray._reconstruct")]
-    allowed += [type(np.dtype(t)) for t in ("float64", "float32", "int64", "int32", "bool")]
+    try:
+        import numpy._core.multiarray as mm
+    except ImportError:
+        import numpy.core.multiarray as mm
+    allowed = [np.dtype, np.ndarray]
+    for mod in ("numpy.core.multiarray", "numpy._core.multiarray"):
+        allowed += [(mm.scalar, f"{mod}.scalar"), (mm._reconstruct, f"{mod}._reconstruct")]
+    allowed += [type(np.dtype(t)) for t in ("float64", "float32", "float16", "int64", "int32", "int16", "uint8", "bool")]
     with torch.serialization.safe_globals(allowed):
         return torch.load(path, map_location="cpu", weights_only=True)
 
@@ -77,11 +103,11 @@ def load_model(model_dir: Path, fold: str, device: str):
                                                        lm.num_segmentation_heads, enable_deep_supervision=False)
     net.load_state_dict(ck["network_weights"])
     p = nnUNetPredictor(tile_step_size=0.5, use_gaussian=True, use_mirroring=False,
-                        perform_everything_on_device=(device == "cuda"), device=torch.device(device),
+                        perform_everything_on_device=device.startswith("cuda"), device=torch.device(device),
                         verbose=False, verbose_preprocessing=False, allow_tqdm=False)
     p.manual_initialization(net, pm, cm, [ck["network_weights"]], dataset_json, ck["trainer_name"],
                             ck.get("inference_allowed_mirroring_axes"))
-    info = dict(trainer=ck["trainer_name"], training_mirror_axes=ck.get("inference_allowed_mirroring_axes"),
+    info = dict(trainer=ck["trainer_name"], inference_mirror_axes=ck.get("inference_allowed_mirroring_axes"),
                 configuration=ck["init_args"]["configuration"], patch_size=list(cm.patch_size),
                 spacing=[round(float(s), 3) for s in cm.spacing], reader=plans.get("image_reader_writer"))
     return p, info
@@ -133,14 +159,15 @@ def side_counts(pred, gt, a, b, ga, gb):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--model", required=True, help="trained model folder with dataset.json, plans.json and fold_<fold>/checkpoint_final.pth")
-    ap.add_argument("--fold", default="0", help="fold to load (0-4 or all)")
+    ap.add_argument("--fold", default="0", help="fold folder to load: 0-4, or all for fold_all")
     ap.add_argument("--images", required=True, help="folder with nnU-Net image files (case_0000.nii.gz, ...)")
     ap.add_argument("--labels", default=None, help="folder with ground-truth label maps (case.nii.gz): also scores both flip TTAs")
-    ap.add_argument("--pairs", default=None, help="JSON list of [id_left, id_right] in the model's label map (default: matched by name)")
+    ap.add_argument("--pairs", default=None, help="FILE.json or FILE.json:KEY with [id_left, id_right] pairs of the model's label map "
+                    "(default: matched by name), e.g. benchmarks/lr_pairs.json:HaN-Seg")
     ap.add_argument("--gt-pairs", default=None, help="JSON {pair name: [id_left, id_right]} of the label files (default: the model's ids)")
     ap.add_argument("--orient", default="auto", help="auto (the model's reader), or the training orientation, e.g. RAS or LPS")
     ap.add_argument("--out", required=True, help="output prefix")
-    ap.add_argument("--min-scans", type=int, default=5, help="scans in which a pair must be found to be scored")
+    ap.add_argument("--min-scans", type=int, default=5, help="scans in which a pair must be found to be scored (at most the number of scans)")
     ap.add_argument("--device", default="cuda")
     a = ap.parse_args()
 
@@ -148,14 +175,18 @@ def main():
     p, info = load_model(model_dir, a.fold, a.device)
     if a.orient == "auto":
         assert info["reader"] == "NibabelIOWithReorient", f"reader {info['reader']}: pass --orient, e.g. RAS or LPS"
+    else:
+        a.orient = a.orient.upper()
+        assert re.fullmatch("[RL][AP][SI]", a.orient), f"--orient {a.orient}: use a code such as RAS or LPS"
     labels = p.dataset_json["labels"]
-    pairs = find_pairs(labels, None if a.pairs is None else json.loads(Path(a.pairs).read_text()))
+    pairs = find_pairs(labels, None if a.pairs is None else read_pairs(a.pairs))
     assert pairs, "no left/right pairs found: pass --pairs"
     perm = torch.arange(p.label_manager.num_segmentation_heads)
     for _, l, r in pairs:
         perm[l], perm[r] = r, l
     gt_pairs = {n: (l, r) for n, l, r in pairs} if a.gt_pairs is None else {k: tuple(v) for k, v in json.loads(Path(a.gt_pairs).read_text()).items()}
     cases = list_cases(Path(a.images), None if a.labels is None else Path(a.labels), p.dataset_json["file_ending"])
+    assert cases, f"no image files *_0000{p.dataset_json['file_ending']} in {a.images}"
     print(f"model: {json.dumps(info)}\npairs: {len(pairs)} | scans: {len(cases)}", flush=True)
     pre = p.configuration_manager.preprocessor_class(verbose=False)
     out = Path(a.out); out.parent.mkdir(parents=True, exist_ok=True)
@@ -175,6 +206,11 @@ def main():
         lf = torch.flip(p.predict_logits_from_preprocessed_data(torch.from_numpy(data[..., ::-1].copy())).cpu(), dims=[LR_DIM])
         none, standard, swapping = argmax(lx), argmax(lx, lf), argmax(lx, lf, perm=perm)
         for name, l, r in pairs:
+            if gt is not None and name in gt_pairs:
+                gl, gr = gt_pairs[name]
+                if int(((gt == gl) | (gt == gr)).sum()) > 0:
+                    for tta, pred in (("none", none), ("standard", standard), ("label-swapping", swapping)):
+                        crow.append(dict(case=case, pair=name, tta=tta, **side_counts(pred, gt, l, r, gl, gr)))
             m = (none == l) | (none == r)
             n = int(m.sum())
             if n == 0:
@@ -182,28 +218,27 @@ def main():
             d = lx[l][m].double() - lx[r][m].double()
             dt = lf[l][m].double() - lf[r][m].double()
             prow.append(dict(case=case, pair=name, n=n, Sdd=float((d * d).sum()), Sddt=float((d * dt).sum())))
-            if gt is not None and name in gt_pairs:
-                gl, gr = gt_pairs[name]
-                if int(((gt == gl) | (gt == gr)).sum()) > 0:
-                    for tta, pred in (("none", none), ("standard", standard), ("label-swapping", swapping)):
-                        crow.append(dict(case=case, pair=name, tta=tta, **side_counts(pred, gt, l, r, gl, gr)))
         del lx, lf
         print(f"{i + 1}/{len(cases)} {case}", flush=True)
 
-    P = pd.DataFrame(prow); P.to_csv(f"{out}_probe_per_scan.csv", index=False)
+    P = pd.DataFrame(prow, columns=["case", "pair", "n", "Sdd", "Sddt"]); P.to_csv(f"{out}_probe_per_scan.csv", index=False)
     rng = np.random.default_rng(0); rows = []
     for pair, g in P.groupby("pair"):
-        if len(g) < a.min_scans:
+        if len(g) < min(a.min_scans, len(cases)):
             continue
         sdd, sddt = g.Sdd.to_numpy(), g.Sddt.to_numpy()
         idx = rng.integers(0, len(g), (2000, len(g)))
         bs = (1 - sddt[idx].sum(1) / sdd[idx].sum(1)) / 2
         rows.append(dict(pair=pair, scans=len(g), mirror_score=(1 - sddt.sum() / sdd.sum()) / 2, ci_low=np.quantile(bs, .025), ci_high=np.quantile(bs, .975)))
-    S = pd.DataFrame(rows).sort_values("mirror_score"); S.to_csv(f"{out}_mirror_scores.csv", index=False)
-    print("\n" + S.round(3).to_string(index=False))
-    med = S.mirror_score.median()
-    print(f"\nmedian mirror score over {len(S)} pairs: {med:.3f} -> {'position' if med > 0.5 else 'context'} learner; "
-          f"matching left-right flip TTA: {'label-swapping' if med > 0.5 else 'standard'}")
+    S = pd.DataFrame(rows, columns=["pair", "scans", "mirror_score", "ci_low", "ci_high"]).sort_values("mirror_score")
+    S.to_csv(f"{out}_mirror_scores.csv", index=False)
+    if len(S):
+        print("\n" + S.round(3).to_string(index=False))
+        med = S.mirror_score.median()
+        print(f"\nmedian mirror score over {len(S)} pairs: {med:.3f} -> {'position' if med > 0.5 else 'context'} learner; "
+              f"matching left-right flip TTA: {'label-swapping' if med > 0.5 else 'standard'}")
+    else:
+        print("\nno left/right pair was found in enough scans")
     if crow:
         from side_metrics import add_metrics
         C = add_metrics(pd.DataFrame(crow)); C.to_csv(f"{out}_tta_per_scan.csv", index=False)
