@@ -1,0 +1,67 @@
+--- a/unetr_pp/network_architecture/synapse/unetr_pp_synapse.py
++++ b/unetr_pp/network_architecture/synapse/unetr_pp_synapse.py
+@@ -66,14 +66,22 @@
+             raise KeyError(f"Position embedding layer of type {pos_embed} is not supported.")
+ 
+         self.patch_size = (2, 4, 4)
+-        self.feat_size = (
+-            img_size[0] // self.patch_size[0] // 8,  # 8 is the downsampling happened through the four encoders stages
+-            img_size[1] // self.patch_size[1] // 8,  # 8 is the downsampling happened through the four encoders stages
+-            img_size[2] // self.patch_size[2] // 8,  # 8 is the downsampling happened through the four encoders stages
+-        )
++        # Token grid after the (2,4,4) patch embedding, then three successive /2 encoder
++        # downsamples. Derive every spatial token-count from img_size so the model supports
++        # any patch divisible by (2,4,4) with grid divisible by 8 (e.g. (64,128,128) AND
++        # (64,160,160)). For (64,128,128) these reproduce the original hard-wired constants.
++        g = (img_size[0] // self.patch_size[0],
++             img_size[1] // self.patch_size[1],
++             img_size[2] // self.patch_size[2])
++        s1, s2, s3, s4 = g, tuple(x // 2 for x in g), tuple(x // 4 for x in g), tuple(x // 8 for x in g)
++        prod = lambda t: t[0] * t[1] * t[2]
++        enc_input_size = [prod(s1), prod(s2), prod(s3), prod(s4)]
++        d5_out, d4_out, d3_out, d2_out = prod(s3), prod(s2), prod(s1), prod(img_size)
++        self.feat_size = s4  # == img_size // patch_size // 8 (bottleneck spatial size)
+         self.hidden_size = hidden_size
+ 
+-        self.unetr_pp_encoder = UnetrPPEncoder(dims=dims, depths=depths, num_heads=num_heads)
++        self.unetr_pp_encoder = UnetrPPEncoder(input_size=enc_input_size, dims=dims, depths=depths,
++                                               num_heads=num_heads, in_channels=in_channels)
+ 
+         self.encoder1 = UnetResBlock(
+             spatial_dims=3,
+@@ -90,7 +98,7 @@
+             kernel_size=3,
+             upsample_kernel_size=2,
+             norm_name=norm_name,
+-            out_size=8 * 8 * 8,
++            out_size=d5_out,
+         )
+         self.decoder4 = UnetrUpBlock(
+             spatial_dims=3,
+@@ -99,7 +107,7 @@
+             kernel_size=3,
+             upsample_kernel_size=2,
+             norm_name=norm_name,
+-            out_size=16 * 16 * 16,
++            out_size=d4_out,
+         )
+         self.decoder3 = UnetrUpBlock(
+             spatial_dims=3,
+@@ -108,7 +116,7 @@
+             kernel_size=3,
+             upsample_kernel_size=2,
+             norm_name=norm_name,
+-            out_size=32 * 32 * 32,
++            out_size=d3_out,
+         )
+         self.decoder2 = UnetrUpBlock(
+             spatial_dims=3,
+@@ -117,7 +125,7 @@
+             kernel_size=3,
+             upsample_kernel_size=(2, 4, 4),
+             norm_name=norm_name,
+-            out_size=64 * 128 * 128,
++            out_size=d2_out,
+             conv_decoder=True,
+         )
+         self.out1 = UnetOutBlock(spatial_dims=3, in_channels=feature_size, out_channels=out_channels)
