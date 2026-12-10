@@ -19,11 +19,16 @@ from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 LR_AXIS = 2  # left-right in the preprocessed (C, z, y, x) array
 
 
+_LEFT = re.compile(r"(?<![A-Za-z])left(?![a-z])|Left(?![a-z])|(?<![A-Za-z])LEFT(?![A-Za-z])")
+_RIGHT = {"left": "right", "Left": "Right", "LEFT": "RIGHT"}
+
+
 def left_member(name: str):
     """(pair name, name of the right member) if `name` is a left member, else None"""
     n = re.sub(r"_fdi\d+$", "", name)
-    if re.search(r"(?i)left", n):
-        return re.sub(r"(?i)[ _]?left[ _]?", "_", n).strip("_"), n.replace("left", "right").replace("Left", "Right")
+    m = _LEFT.search(n)
+    if m:
+        return (n[:m.start()].rstrip(" _") + "_" + n[m.end():].lstrip(" _")).strip("_"), n[:m.start()] + _RIGHT[m.group()] + n[m.end():]
     m = re.search(r"_([ap]?)l$", n)
     if m:
         return (n[:m.start()] + "_" + m.group(1)).rstrip("_"), n[:m.start()] + "_" + m.group(1) + "r"
