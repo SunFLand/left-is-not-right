@@ -1,3 +1,8 @@
 __pycache__/
 *.pyc
+.pytest_cache/
+.DS_Store
+.venv/
 results/
+*.nii.gz
+*.pth
