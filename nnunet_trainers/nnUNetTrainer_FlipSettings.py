@@ -5,9 +5,11 @@
     Swap     left-right mirror exchanges paired ids       nnUNetTrainer_Swap                nnUNetTrainerUNETRpp_Swap
 
 Copy this file into nnunetv2/training/nnUNetTrainer/variants/ and train with -tr <trainer>.
-Pairs for Swap: "lr_pairs": [[id, contralateral id], ...] in dataset.json (benchmarks/lr_pairs.json), or matched by name.
+Pairs for Swap: "lr_pairs": [[id_left, id_right], ...] in dataset.json (benchmarks/lr_pairs.json), or matched by name.
 """
 from __future__ import annotations
+
+import re
 
 from batchgeneratorsv2.transforms.spatial.mirroring import MirrorTransform
 from batchgeneratorsv2.transforms.utils.compose import ComposeTransforms
@@ -17,15 +19,23 @@ from nnunetv2.training.nnUNetTrainer.nnUNetTrainer import nnUNetTrainer
 LR_AXIS = 2  # left-right in the preprocessed (C, z, y, x) array
 
 
+def left_member(name: str):
+    """(pair name, name of the right member) if `name` is a left member, else None"""
+    n = re.sub(r"_fdi\d+$", "", name)
+    if re.search(r"(?i)left", n):
+        return re.sub(r"(?i)[ _]?left[ _]?", "_", n).strip("_"), n.replace("left", "right").replace("Left", "Right")
+    m = re.search(r"_([ap]?)l$", n)
+    if m:
+        return (n[:m.start()] + "_" + m.group(1)).rstrip("_"), n[:m.start()] + "_" + m.group(1) + "r"
+    return None
+
+
 def lr_pairs_from_dataset_json(dataset_json: dict):
     if "lr_pairs" in dataset_json:
         return tuple((int(a), int(b)) for a, b in dataset_json["lr_pairs"])
-    labels = {k: v for k, v in dataset_json["labels"].items() if isinstance(v, int)}
-    pairs = []
-    for k, v in labels.items():
-        k2 = k.replace("left", "right").replace("Left", "Right")
-        if k2 != k and k2 in labels:
-            pairs.append((v, labels[k2]))
+    ids = {re.sub(r"_fdi\d+$", "", k): int(v) for k, v in dataset_json["labels"].items() if not isinstance(v, (list, tuple))}
+    found = [(left_member(k), v) for k, v in ids.items()]
+    pairs = [(v, ids[m[1]]) for m, v in found if m and m[1] in ids]
     if not pairs:
         raise RuntimeError('no left/right pairs found: add "lr_pairs": [[id_left, id_right], ...] to dataset.json')
     return tuple(pairs)
