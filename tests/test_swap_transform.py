@@ -26,6 +26,9 @@ def test_pairs():
     dj = {"labels": {"background": 0, "parotid_l": 5, "parotid_r": 6, "eye_al": 21, "eye_ar": 22, "canal_left_fdi103": "43",
                      "canal_right_fdi104": "44", "tooth_upper_left_fdi21": 19, "tooth_upper_right_fdi11": 11, "bowel": 9}}
     assert set(lr_pairs_from_dataset_json(dj)) == {(5, 6), (21, 22), (43, 44), (19, 11)}
+    dj = {"labels": {"background": 0, "LEFT_KIDNEY": 1, "RIGHT_KIDNEY": 2, "LeftLung": 3, "RightLung": 4, "cleft_lip_left": 5,
+                     "cleft_lip_right": 6, "Leftover": 7}}
+    assert set(lr_pairs_from_dataset_json(dj)) == {(1, 2), (3, 4), (5, 6)}
 
 
 if __name__ == "__main__":
