@@ -1,0 +1,370 @@
+{
+ "BTCV": {
+  "lr_pairs": [
+   [
+    2,
+    3
+   ],
+   [
+    12,
+    13
+   ]
+  ],
+  "names": [
+   [
+    "right_kidney",
+    "left_kidney"
+   ],
+   [
+    "right_adrenal_gland",
+    "left_adrenal_gland"
+   ]
+  ]
+ },
+ "HaN-Seg": {
+  "lr_pairs": [
+   [
+    5,
+    6
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    9,
+    10
+   ],
+   [
+    16,
+    17
+   ],
+   [
+    21,
+    22
+   ],
+   [
+    23,
+    24
+   ],
+   [
+    26,
+    27
+   ],
+   [
+    29,
+    30
+   ]
+  ],
+  "names": [
+   [
+    "parotid_l",
+    "parotid_r"
+   ],
+   [
+    "eye_pl",
+    "eye_pr"
+   ],
+   [
+    "glnd_submand_l",
+    "glnd_submand_r"
+   ],
+   [
+    "a_carotid_l",
+    "a_carotid_r"
+   ],
+   [
+    "eye_al",
+    "eye_ar"
+   ],
+   [
+    "glnd_lacrimal_l",
+    "glnd_lacrimal_r"
+   ],
+   [
+    "optic_nrv_l",
+    "optic_nrv_r"
+   ],
+   [
+    "cochlea_l",
+    "cochlea_r"
+   ]
+  ]
+ },
+ "TotalSeg-MRI": {
+  "lr_pairs": [
+   [
+    1,
+    2
+   ],
+   [
+    4,
+    5
+   ],
+   [
+    7,
+    8
+   ],
+   [
+    12,
+    13
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    17,
+    18
+   ],
+   [
+    19,
+    20
+   ],
+   [
+    22,
+    23
+   ],
+   [
+    24,
+    25
+   ],
+   [
+    26,
+    27
+   ],
+   [
+    28,
+    29
+   ],
+   [
+    30,
+    31
+   ],
+   [
+    34,
+    35
+   ],
+   [
+    37,
+    38
+   ],
+   [
+    43,
+    44
+   ]
+  ],
+  "names": [
+   [
+    "adrenal_gland_left",
+    "adrenal_gland_right"
+   ],
+   [
+    "autochthon_left",
+    "autochthon_right"
+   ],
+   [
+    "clavicula_left",
+    "clavicula_right"
+   ],
+   [
+    "femur_left",
+    "femur_right"
+   ],
+   [
+    "gluteus_maximus_left",
+    "gluteus_maximus_right"
+   ],
+   [
+    "gluteus_medius_left",
+    "gluteus_medius_right"
+   ],
+   [
+    "gluteus_minimus_left",
+    "gluteus_minimus_right"
+   ],
+   [
+    "hip_left",
+    "hip_right"
+   ],
+   [
+    "humerus_left",
+    "humerus_right"
+   ],
+   [
+    "iliac_artery_left",
+    "iliac_artery_right"
+   ],
+   [
+    "iliac_vena_left",
+    "iliac_vena_right"
+   ],
+   [
+    "iliopsoas_left",
+    "iliopsoas_right"
+   ],
+   [
+    "kidney_left",
+    "kidney_right"
+   ],
+   [
+    "lung_left",
+    "lung_right"
+   ],
+   [
+    "scapula_left",
+    "scapula_right"
+   ]
+  ]
+ },
+ "ToothFairy2": {
+  "lr_pairs": [
+   [
+    3,
+    4
+   ],
+   [
+    5,
+    6
+   ],
+   [
+    11,
+    19
+   ],
+   [
+    12,
+    20
+   ],
+   [
+    13,
+    21
+   ],
+   [
+    14,
+    22
+   ],
+   [
+    15,
+    23
+   ],
+   [
+    16,
+    24
+   ],
+   [
+    17,
+    25
+   ],
+   [
+    18,
+    26
+   ],
+   [
+    35,
+    27
+   ],
+   [
+    36,
+    28
+   ],
+   [
+    37,
+    29
+   ],
+   [
+    38,
+    30
+   ],
+   [
+    39,
+    31
+   ],
+   [
+    40,
+    32
+   ],
+   [
+    41,
+    33
+   ],
+   [
+    42,
+    34
+   ]
+  ],
+  "names": [
+   [
+    "Left Inferior Alveolar Canal",
+    "Right Inferior Alveolar Canal"
+   ],
+   [
+    "Left Maxillary Sinus",
+    "Right Maxillary Sinus"
+   ],
+   [
+    "Upper Right Central Incisor",
+    "Upper Left Central Incisor"
+   ],
+   [
+    "Upper Right Lateral Incisor",
+    "Upper Left Lateral Incisor"
+   ],
+   [
+    "Upper Right Canine",
+    "Upper Left Canine"
+   ],
+   [
+    "Upper Right First Premolar",
+    "Upper Left First Premolar"
+   ],
+   [
+    "Upper Right Second Premolar",
+    "Upper Left Second Premolar"
+   ],
+   [
+    "Upper Right First Molar",
+    "Upper Left First Molar"
+   ],
+   [
+    "Upper Right Second Molar",
+    "Upper Left Second Molar"
+   ],
+   [
+    "Upper Right Third Molar (Wisdom Tooth)",
+    "Upper Left Third Molar (Wisdom Tooth)"
+   ],
+   [
+    "Lower Right Central Incisor",
+    "Lower Left Central Incisor"
+   ],
+   [
+    "Lower Right Lateral Incisor",
+    "Lower Left Lateral Incisor"
+   ],
+   [
+    "Lower Right Canine",
+    "Lower Left Canine"
+   ],
+   [
+    "Lower Right First Premolar",
+    "Lower Left First Premolar"
+   ],
+   [
+    "Lower Right Second Premolar",
+    "Lower Left Second Premolar"
+   ],
+   [
+    "Lower Right First Molar",
+    "Lower Left First Molar"
+   ],
+   [
+    "Lower Right Second Molar",
+    "Lower Left Second Molar"
+   ],
+   [
+    "Lower Right Third Molar (Wisdom Tooth)",
+    "Lower Left Third Molar (Wisdom Tooth)"
+   ]
+  ]
+ }
+}
